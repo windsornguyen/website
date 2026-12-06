@@ -81,15 +81,19 @@ test("static build embeds routes needed for client navigation", async () => {
   assert.match(html, /"routeDiscovery":\{"mode":"initial"\}/);
 });
 
-test("blog posts render through the dynamic blog route", async () => {
-  const firstPostHtml = await fetch(`${serverUrl}/blog/first-post`).then((response) =>
-    response.text(),
-  );
-  const reflectionHtml = await fetch(`${serverUrl}/blog/reflecting-on-2024`).then((response) =>
-    response.text(),
-  );
-  const dedalusHtml = await fetch(`${serverUrl}/blog/one-year-at-dedalus`).then((response) =>
-    response.text(),
+test("blog posts render directly with 200 and no trailing-slash redirect", async () => {
+  const responses = await Promise.all([
+    fetch(`${serverUrl}/blog/first-post`, { redirect: "manual" }),
+    fetch(`${serverUrl}/blog/reflecting-on-2024`, { redirect: "manual" }),
+    fetch(`${serverUrl}/blog/one-year-at-dedalus`, { redirect: "manual" }),
+  ]);
+
+  for (const response of responses) {
+    assert.equal(response.status, 200, `${response.url} returned ${response.status}`);
+  }
+
+  const [firstPostHtml, reflectionHtml, dedalusHtml] = await Promise.all(
+    responses.map((response) => response.text()),
   );
 
   assert.match(firstPostHtml, /first post/);
@@ -97,6 +101,18 @@ test("blog posts render through the dynamic blog route", async () => {
   assert.match(reflectionHtml, /reflecting on 2024/);
   assert.match(reflectionHtml, /Get at least/);
   assert.match(dedalusHtml, /Princeton dorm room/);
+  assert.doesNotMatch(dedalusHtml, /rel="stylesheet"/);
+  assert.match(dedalusHtml, /<style>/);
+});
+
+test("hashed assets are served as immutable for one year", async () => {
+  const html = await readFile("build/client/index.html", "utf8");
+  const manifestHref = html.match(/href="(\/assets\/manifest-[^"]+\.js)"/)?.[1];
+  assert.ok(manifestHref, "missing initial React Router manifest asset");
+
+  const response = await fetch(`${serverUrl}${manifestHref}`);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "public, max-age=31536000, immutable");
 });
 
 test("robots and sitemap are exposed", async () => {

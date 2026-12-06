@@ -6,7 +6,7 @@ const siteUrl = process.env.SITE_URL;
 assert.ok(siteUrl, "SITE_URL is required");
 
 async function fetchPage(pathname) {
-  const response = await fetch(new URL(pathname, siteUrl));
+  const response = await fetch(new URL(pathname, siteUrl), { redirect: "manual" });
   const body = await response.text();
 
   assert.equal(

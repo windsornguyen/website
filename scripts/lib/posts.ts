@@ -6,25 +6,16 @@ import path from "node:path";
 import { assertBlogSlug } from "../../content/schema";
 import type { BlogPostMetadata, BlogPostMetadataInput, PostStatus } from "../../content/schema";
 import { formatPostDate } from "../../src/lib/site";
+import { parseField } from "./llms";
 
-export type BlogPostEntry = BlogPostMetadata & {
+type BlogPostEntry = BlogPostMetadata & {
   path: string;
 };
 
 const blogDirectory = path.resolve(process.cwd(), "content/blog");
 
-function parseStringField(name: string, source: string) {
-  const match = source.match(new RegExp(`${name}:\\s*["']([^"']+)["']`));
-
-  if (!match) {
-    throw new Error(`Missing "${name}" in post metadata.`);
-  }
-
-  return match[1];
-}
-
 function parsePostStatus(source: string): PostStatus {
-  const status = parseStringField("status", source);
+  const status = parseField("status", source);
 
   if (status === "draft" || status === "published") {
     return status;
@@ -33,16 +24,13 @@ function parsePostStatus(source: string): PostStatus {
   throw new Error(`Invalid post status "${status}". Expected "draft" or "published".`);
 }
 
-export function parsePostMetadata(source: string): BlogPostMetadata {
-  const slug = assertBlogSlug(parseStringField("slug", source));
-  const status = parsePostStatus(source);
-
+function parsePostMetadata(source: string): BlogPostMetadata {
   return {
-    slug,
-    title: parseStringField("title", source),
-    description: parseStringField("description", source),
-    publishedAt: parseStringField("publishedAt", source),
-    status,
+    slug: assertBlogSlug(parseField("slug", source)),
+    title: parseField("title", source),
+    description: parseField("description", source),
+    publishedAt: parseField("publishedAt", source),
+    status: parsePostStatus(source),
   };
 }
 
@@ -54,7 +42,7 @@ export function slugifyTitle(title: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-export function renderPostTemplate(metadata: BlogPostMetadataInput) {
+function renderPostTemplate(metadata: BlogPostMetadataInput) {
   return `import { definePost } from "../schema";
 
 export const postMetadata = definePost({
@@ -73,7 +61,7 @@ Start writing here.
 `;
 }
 
-export async function readPostEntries() {
+export async function readPostEntries(): Promise<BlogPostEntry[]> {
   const entries = await readdir(blogDirectory, { withFileTypes: true });
   const posts = await Promise.all(
     entries
@@ -81,10 +69,8 @@ export async function readPostEntries() {
       .map(async (entry) => {
         const postPath = path.join(blogDirectory, entry.name);
         const source = await readFile(postPath, "utf8");
-        const metadata = parsePostMetadata(source);
-
         return {
-          ...metadata,
+          ...parsePostMetadata(source),
           path: postPath,
         };
       }),

@@ -1,21 +1,21 @@
 // Copyright (c) 2026 Windsor Nguyen. MIT License.
 
 import { stripPreamble, stripTitleHeading } from "@/scripts/lib/llms";
-import { formatPostDate } from "@/src/lib/site";
+import { formatPostDate, socialLinks } from "@/src/lib/site";
 
-export type MachineSiteMetadata = {
+type MachineSiteMetadata = {
   title: string;
   siteUrl: string;
 };
 
-export type MachinePostSummary = {
+type MachinePostSummary = {
   slug: string;
   title: string;
   description: string;
   publishedAt: string;
 };
 
-export type MachinePostContent = MachinePostSummary & {
+type MachinePostContent = MachinePostSummary & {
   rawSource: string;
   updatedAt?: string;
   tags?: string[];
@@ -39,10 +39,7 @@ export function buildHomeMachineMarkdown(
     "",
     "## Links",
     "",
-    "- [@windsornguyen](https://x.com/windsornguyen)",
-    "- [Google Scholar](https://scholar.google.com/citations?user=R9DN_W4AAAAJ&hl=en&oi=sra)",
-    "- [LinkedIn](https://www.linkedin.com/in/windsornguyen)",
-    "- [GitHub](https://github.com/windsornguyen)",
+    ...socialLinks.map((link) => `- [${link.name}](${link.url})`),
     "",
     "---",
     "",
@@ -58,8 +55,7 @@ export function buildPostMachineMarkdown(
     throw new Error(`Missing rawSource for published post "${post.slug}"`);
   }
 
-  const stripped = stripPreamble(post.rawSource);
-  const prose = stripTitleHeading(stripped);
+  const prose = stripTitleHeading(stripPreamble(post.rawSource));
 
   return [
     `# ${post.title}`,

@@ -13,7 +13,6 @@ it("publishes the loaded post's title and sharing metadata", () => {
   const loaderData = {
     canonical: pathname,
     description: "A post about systems.",
-    publishedAt: "2026-11-21T00:00:00Z",
     slug,
     title: "Example post",
   };
@@ -31,6 +30,7 @@ it("publishes the loaded post's title and sharing metadata", () => {
     expect.arrayContaining([
       { title: "Example post | Windsor Nguyen" },
       { name: "description", content: "A post about systems." },
+      { tagName: "link", rel: "canonical", href: `https://windsornguyen.com${pathname}` },
       { property: "og:title", content: "Example post | Windsor Nguyen" },
       { property: "og:description", content: "A post about systems." },
       { property: "og:url", content: `https://windsornguyen.com${pathname}` },

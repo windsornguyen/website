@@ -4,28 +4,17 @@
  * Blog post view counts — server-only data path.
  *
  * Reads and writes against the page_views table via the admin client.
- * Throws on Supabase failure rather than silently returning stale numbers
- * (per AGENTS.md: never silently fail or fallback on the data layer).
+ * Throws on Supabase failure rather than silently returning stale numbers.
  */
 
 import type { BlogSlug } from "../../content/schema";
 import type { SupabaseAdminClient } from "./supabase-admin";
-import { getSupabase } from "./supabase";
 
 type PageViewRow = {
   count: number;
 };
 
-type ViewCount = number;
-
-export async function getViewCount(slug: BlogSlug): Promise<ViewCount> {
-  return getViewCountWithClient(getSupabase(), slug);
-}
-
-export async function getViewCountWithClient(
-  supabase: SupabaseAdminClient,
-  slug: BlogSlug,
-): Promise<ViewCount> {
+export async function getViewCount(supabase: SupabaseAdminClient, slug: BlogSlug): Promise<number> {
   const { data, error } = await supabase
     .from("page_views")
     .select("count")
@@ -39,14 +28,10 @@ export async function getViewCountWithClient(
   return data?.count ?? 0;
 }
 
-export async function incrementViewCount(slug: BlogSlug): Promise<ViewCount> {
-  return incrementViewCountWithClient(getSupabase(), slug);
-}
-
-export async function incrementViewCountWithClient(
+export async function incrementViewCount(
   supabase: SupabaseAdminClient,
   slug: BlogSlug,
-): Promise<ViewCount> {
+): Promise<number> {
   const { data, error } = await supabase.rpc("increment_page_view", {
     page_slug: slug,
   });

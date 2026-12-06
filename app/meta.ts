@@ -16,6 +16,7 @@ export function buildPageMeta({ canonicalPath, description, title }: PageMeta) {
   return [
     { title },
     { name: "description", content: description },
+    { tagName: "link", rel: "canonical", href: url },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:url", content: url },

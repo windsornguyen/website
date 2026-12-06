@@ -3,20 +3,17 @@
 import { getAllPosts } from "@/src/lib/content";
 import { siteMetadata } from "@/src/lib/site";
 
-function buildSitemapXml() {
-  const staticUrls = [
+export function loader() {
+  const urls = [
     {
-      loc: siteMetadata.siteUrl,
+      loc: `${siteMetadata.siteUrl}/`,
       lastModified: new Date().toISOString(),
     },
+    ...getAllPosts().map((post) => ({
+      loc: `${siteMetadata.siteUrl}${post.canonical}`,
+      lastModified: post.publishedAt,
+    })),
   ];
-
-  const blogUrls = getAllPosts().map((post) => ({
-    loc: `${siteMetadata.siteUrl}${post.canonical}`,
-    lastModified: post.publishedAt,
-  }));
-
-  const urls = [...staticUrls, ...blogUrls];
 
   const body = urls
     .map(
@@ -27,14 +24,12 @@ function buildSitemapXml() {
     )
     .join("\n");
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${body}
 </urlset>`;
-}
 
-export function loader() {
-  return new Response(buildSitemapXml(), {
+  return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
     },

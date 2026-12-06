@@ -11,9 +11,10 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { siteMetadata } from "../src/lib/site";
 import { parseField, stripPreamble, stripTitleHeading } from "./lib/llms";
 
-const SITE_URL = "https://windsornguyen.com";
+const SITE_URL = siteMetadata.siteUrl;
 const BLOG_DIR = path.resolve("content/blog");
 const OUT_DIR = path.resolve("public");
 const MD_DIR = path.join(OUT_DIR, "blog");

@@ -1,47 +1,43 @@
 // Copyright (c) 2026 Windsor Nguyen. MIT License.
 
-import type { ComponentPropsWithoutRef } from "react";
+import { Pre, type HighlightedCode } from "codehike/code";
 import type { MDXComponents } from "mdx/types";
-import { highlight } from "sugar-high";
+import type { ComponentPropsWithoutRef } from "react";
 
-import Code from "@/components/code";
 import ViewTransitionLink from "@/components/view-transition-link";
 
-type HeadingProps = ComponentPropsWithoutRef<"h1">;
-type ParagraphProps = ComponentPropsWithoutRef<"p">;
-type ListProps = ComponentPropsWithoutRef<"ul">;
-type ListItemProps = ComponentPropsWithoutRef<"li">;
-type AnchorProps = ComponentPropsWithoutRef<"a">;
-type BlockquoteProps = ComponentPropsWithoutRef<"blockquote">;
-
-const linkClass =
+export const linkClass =
   "underline decoration-link-line underline-offset-2 transition-colors hover:decoration-link-line-hover";
 
 export const mdxComponents: MDXComponents = {
-  Code,
-  h1: (props: HeadingProps) => (
+  Code: ({ codeblock }: { codeblock: HighlightedCode }) => (
+    <Pre code={codeblock} style={codeblock.style} />
+  ),
+  h1: (props: ComponentPropsWithoutRef<"h1">) => (
     <h1 className="transition-element text-h1 font-serif font-normal tracking-tight" {...props} />
   ),
-  h2: (props: HeadingProps) => (
+  h2: (props: ComponentPropsWithoutRef<"h2">) => (
     <h2 className="text-fg-emphasis text-h2 font-serif font-normal" {...props} />
   ),
-  h3: (props: HeadingProps) => (
+  h3: (props: ComponentPropsWithoutRef<"h3">) => (
     <h3 className="text-fg-emphasis text-h3 font-serif font-normal" {...props} />
   ),
-  h4: (props: HeadingProps) => <h4 className="text-sm font-medium" {...props} />,
-  p: (props: ParagraphProps) => <p className="text-body text-fg leading-body" {...props} />,
-  ol: (props: ListProps) => (
+  h4: (props: ComponentPropsWithoutRef<"h4">) => <h4 className="text-sm font-medium" {...props} />,
+  p: (props: ComponentPropsWithoutRef<"p">) => (
+    <p className="text-body text-fg leading-body" {...props} />
+  ),
+  ol: (props: ComponentPropsWithoutRef<"ol">) => (
     <ol className="text-body text-fg leading-body list-decimal space-y-0.5 pl-5" {...props} />
   ),
-  ul: (props: ListProps) => (
+  ul: (props: ComponentPropsWithoutRef<"ul">) => (
     <ul className="text-body text-fg leading-body list-disc space-y-0.5 pl-5" {...props} />
   ),
-  li: (props: ListItemProps) => <li className="pl-0.5" {...props} />,
+  li: (props: ComponentPropsWithoutRef<"li">) => <li className="pl-0.5" {...props} />,
   em: (props: ComponentPropsWithoutRef<"em">) => <em className="font-medium" {...props} />,
   strong: (props: ComponentPropsWithoutRef<"strong">) => (
     <strong className="text-fg-emphasis font-semibold" {...props} />
   ),
-  a: ({ href, children, ...props }: AnchorProps) => {
+  a: ({ href, children, ...props }: ComponentPropsWithoutRef<"a">) => {
     if (href?.startsWith("/")) {
       return (
         <ViewTransitionLink to={href} className={linkClass} {...props}>
@@ -62,31 +58,7 @@ export const mdxComponents: MDXComponents = {
       </a>
     );
   },
-  code: ({ children, ...props }: ComponentPropsWithoutRef<"code">) => {
-    const codeHTML = highlight(children as string);
-    return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />;
-  },
-  Table: ({ data }: { data: { headers: string[]; rows: string[][] } }) => (
-    <table>
-      <thead>
-        <tr>
-          {data.headers.map((header, index) => (
-            <th key={index}>{header}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {data.rows.map((row, index) => (
-          <tr key={index}>
-            {row.map((cell, cellIndex) => (
-              <td key={cellIndex}>{cell}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  ),
-  blockquote: (props: BlockquoteProps) => (
+  blockquote: (props: ComponentPropsWithoutRef<"blockquote">) => (
     <blockquote className="border-edge text-fg-muted ml-[0.075em] border-l-2 pl-4" {...props} />
   ),
 };

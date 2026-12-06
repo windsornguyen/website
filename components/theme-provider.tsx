@@ -5,17 +5,12 @@ import type { ReactNode } from "react";
 
 type Theme = "dark" | "light" | "system";
 
-type ThemeContextValue = {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
-};
+const STORAGE_KEY = "theme";
+const DEFAULT_THEME: Theme = "system";
 
-const ThemeContext = createContext<ThemeContextValue>({
-  theme: "system",
-  setTheme: () => {},
-});
+const ThemeContext = createContext<() => void>(() => {});
 
-export function useTheme() {
+export function useThemeToggle() {
   return useContext(ThemeContext);
 }
 
@@ -32,19 +27,19 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function ThemeProvider({
-  children,
-  defaultTheme = "system",
-  storageKey = "theme",
-}: {
-  children: ReactNode;
-  defaultTheme?: Theme;
-  storageKey?: string;
-}) {
+function resolveTheme(theme: Theme): "dark" | "light" {
+  if (theme !== "system") {
+    return theme;
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore(
     subscribe,
-    () => (localStorage.getItem(storageKey) as Theme | null) ?? defaultTheme,
-    () => defaultTheme,
+    () => (localStorage.getItem(STORAGE_KEY) as Theme | null) ?? DEFAULT_THEME,
+    () => DEFAULT_THEME,
   );
 
   useEffect(() => {
@@ -55,15 +50,7 @@ export function ThemeProvider({
     document.head.appendChild(css);
 
     root.classList.remove("light", "dark");
-
-    const resolved =
-      theme === "system"
-        ? window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light"
-        : theme;
-
-    root.classList.add(resolved);
+    root.classList.add(resolveTheme(theme));
 
     // Force a reflow so the browser applies the no-transition override
     // before we remove it, ensuring zero animation frames leak through.
@@ -71,12 +58,13 @@ export function ThemeProvider({
     document.head.removeChild(css);
   }, [theme]);
 
-  function setTheme(next: Theme) {
-    localStorage.setItem(storageKey, next);
+  function toggleTheme() {
+    const next = resolveTheme(theme) === "dark" ? "light" : "dark";
+    localStorage.setItem(STORAGE_KEY, next);
     for (const listener of listeners) {
       listener();
     }
   }
 
-  return <ThemeContext value={{ theme, setTheme }}>{children}</ThemeContext>;
+  return <ThemeContext value={toggleTheme}>{children}</ThemeContext>;
 }
