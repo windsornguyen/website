@@ -105,6 +105,7 @@
  * editor wraps each block in a display:contents element, which flex layout sees through. */
 @utility doc-page {
   --line: calc(var(--text-body) * var(--leading-body));
+  position: relative;
   padding: --spacing(3) --spacing(3) 0;
   display: flex;
   flex-direction: column;
@@ -377,6 +378,124 @@
     to {
       transform: translate3d(0, 0, 0);
       opacity: 1;
+    }
+  }
+}
+
+/* Sidenotes: numbered notes in the page margin, out of the way until asked for.
+ *
+ * A note never enters the text flow, so opening one never moves a line. It is absolutely
+ * positioned with no `top`, which keeps the vertical position of its phrase's line, while
+ * the doc-page article sets the horizontal one. Where the page has margins (64rem and up)
+ * hovering the phrase previews its note there and clicking the number pins it. Narrower,
+ * there is no margin, so a clicked note floats over the text below its line. */
+@layer components {
+  /* On :root so the dev editor's note field, in a shadow root, inherits them. */
+  :root {
+    --sidenote-width: 13rem;
+    --sidenote-gap: 2.5rem;
+    --sidenote-font: var(--text-label) / 1.4 var(--font-sans);
+    --sidenote-ink: var(--fg-secondary);
+    --sidenote-tint: color-mix(in oklab, var(--fg) 7%, transparent);
+  }
+  .doc-page {
+    counter-reset: sidenote;
+  }
+  .sidenote {
+    counter-increment: sidenote;
+  }
+  /* Underlines belong to links. A noted phrase is marked only by its number, and takes
+   * a soft tint while its note is showing. */
+  .sidenote mark {
+    border-radius: 2px;
+    background: none;
+    color: inherit;
+    box-decoration-break: clone;
+    transition: background-color 150ms ease-out;
+  }
+  .sidenote-number {
+    position: relative;
+    margin-left: 1px;
+    color: var(--fg-muted);
+    font-size: var(--text-caption);
+    line-height: 0;
+    vertical-align: super;
+    cursor: pointer;
+    transition: color 150ms ease-out;
+
+    &::after {
+      content: counter(sidenote);
+    }
+    /* A finger-sized target around a superscript. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -0.75em -0.5em;
+    }
+  }
+  .sidenote-note {
+    /* Inline-level so its static position is on the phrase's line, not the next. */
+    display: inline-block;
+    position: absolute;
+    z-index: 1;
+    color: var(--sidenote-ink);
+    font: var(--sidenote-font);
+    white-space: pre-line;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 150ms ease-out,
+      visibility 150ms;
+
+    &::before {
+      content: counter(sidenote) "\2002";
+      color: var(--fg);
+    }
+  }
+  .sidenote[data-open] {
+    & mark {
+      background: var(--sidenote-tint);
+    }
+    & .sidenote-number {
+      color: var(--fg);
+    }
+    & .sidenote-note {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+  @media (width >= 64rem) {
+    .sidenote-note {
+      width: var(--sidenote-width);
+    }
+    .sidenote[data-side="right"] .sidenote-note {
+      left: calc(100% + var(--sidenote-gap));
+    }
+    .sidenote[data-side="left"] .sidenote-note {
+      right: calc(100% + var(--sidenote-gap));
+    }
+    .sidenote:is(:hover, :focus-within) {
+      & mark {
+        background: var(--sidenote-tint);
+      }
+      & .sidenote-number {
+        color: var(--fg);
+      }
+      & .sidenote-note {
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+  }
+  @media (width < 64rem) {
+    .sidenote-note {
+      inset-inline: --spacing(3);
+      margin-top: var(--line);
+      padding: --spacing(2) --spacing(3);
+      border: 1px solid var(--edge);
+      border-radius: 6px;
+      background: var(--surface);
+      box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
     }
   }
 }

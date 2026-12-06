@@ -58,7 +58,7 @@ export default defineConfig({
         },
       };
     })(),
-    draft(),
+    draft({ sidenoteTag: "Sidenote" }),
     tailwindcss(),
     reactRouter(),
     babel({
