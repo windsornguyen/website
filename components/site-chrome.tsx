@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { href, useLocation } from "react-router";
 
 import { useCommandMenu } from "@/components/command-menu";
+import DocPage from "@/components/doc-page";
 import ViewTransitionLink from "@/components/view-transition-link";
 import { linkClass, mdxComponents } from "@/mdx-components";
 import { getAllPosts } from "@/src/lib/content";
@@ -111,7 +112,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
               : "pt-2.5"
         }
       >
-        {showRoute && <article className="doc-page">{children}</article>}
+        {showRoute && <DocPage>{children}</DocPage>}
 
         {activeTab === "Writing" && !onBlogPost && (
           <ul className="space-y-0">
@@ -138,9 +139,9 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
         )}
 
         {activeTab === "Research" && (
-          <article className="doc-page">
+          <DocPage>
             <Research components={mdxComponents} />
-          </article>
+          </DocPage>
         )}
 
         {activeTab === "Projects" && (
@@ -148,9 +149,9 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
         )}
 
         {activeTab === "Bio" && (
-          <article className="doc-page">
+          <DocPage>
             <Bio components={mdxComponents} />
-          </article>
+          </DocPage>
         )}
       </div>
     </>

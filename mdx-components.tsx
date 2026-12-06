@@ -4,12 +4,14 @@ import { Pre, type HighlightedCode } from "codehike/code";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentPropsWithoutRef } from "react";
 
+import Sidenote from "@/components/sidenote";
 import ViewTransitionLink from "@/components/view-transition-link";
 
 export const linkClass =
   "underline decoration-link-line underline-offset-2 transition-colors hover:decoration-link-line-hover";
 
 export const mdxComponents: MDXComponents = {
+  Sidenote,
   Code: ({ codeblock }: { codeblock: HighlightedCode }) => (
     <Pre code={codeblock} style={codeblock.style} />
   ),
