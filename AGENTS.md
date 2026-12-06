@@ -18,7 +18,7 @@ export const postMetadata = definePost({ ... });
 
 # title
 
-<small>Last updated: ...</small>
+<small>May 5, 2026</small>
 
 prose, in pure markdown.
 ```

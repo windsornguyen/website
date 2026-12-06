@@ -5,6 +5,7 @@ import path from "node:path";
 
 import { assertBlogSlug } from "../../content/schema";
 import type { BlogPostMetadata, BlogPostMetadataInput, PostStatus } from "../../content/schema";
+import { formatPostDate } from "../../src/lib/site";
 
 export type BlogPostEntry = BlogPostMetadata & {
   path: string;
@@ -53,18 +54,6 @@ export function slugifyTitle(title: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-export function renderTimestampLabel(isoTimestamp: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-    timeZoneName: "short",
-  }).format(new Date(isoTimestamp));
-}
-
 export function renderPostTemplate(metadata: BlogPostMetadataInput) {
   return `import { definePost } from "../schema";
 
@@ -78,7 +67,7 @@ export const postMetadata = definePost({
 
 # ${metadata.title}
 
-<small>Last updated: ${renderTimestampLabel(metadata.publishedAt)}.</small>
+<small>${formatPostDate(metadata.publishedAt, "long")}</small>
 
 Start writing here.
 `;

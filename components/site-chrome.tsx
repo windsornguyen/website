@@ -8,20 +8,13 @@ import { useCommandMenu } from "@/components/command-menu";
 import ViewTransitionLink from "@/components/view-transition-link";
 import { mdxComponents } from "@/mdx-components";
 import { getAllPosts } from "@/src/lib/content";
+import { formatPostDate } from "@/src/lib/site";
 import { formatViewCount, getViewCountSync } from "@/src/lib/views";
 import Bio from "@/content/bio.mdx";
 import Research from "@/content/research.mdx";
 
 const tabs = ["Writing", "Research", "Projects", "Bio"] as const;
 type Tab = (typeof tabs)[number];
-
-function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(new Date(iso));
-}
 
 const linkClass =
   "underline decoration-link-line underline-offset-2 transition-colors hover:decoration-link-line-hover";
@@ -136,7 +129,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
                     <div className="text-label text-fg-muted leading-snug">{post.description}</div>
                   </div>
                   <div className="text-label text-fg-muted flex shrink-0 flex-col items-end gap-0.5 pt-0.5 tabular-nums">
-                    <time>{formatDate(post.publishedAt)}</time>
+                    <time>{formatPostDate(post.publishedAt)}</time>
                     <span className="text-caption">
                       {formatViewCount(getViewCountSync(post.slug))}
                     </span>

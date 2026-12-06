@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Windsor Nguyen. MIT License.
 
 import { stripPreamble, stripTitleHeading } from "@/scripts/lib/llms";
+import { formatPostDate } from "@/src/lib/site";
 
 export type MachineSiteMetadata = {
   title: string;
@@ -20,14 +21,6 @@ export type MachinePostContent = MachinePostSummary & {
   tags?: string[];
 };
 
-export function formatMachineDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(new Date(iso));
-}
-
 export function buildHomeMachineMarkdown(
   site: MachineSiteMetadata,
   posts: MachinePostSummary[],
@@ -41,7 +34,7 @@ export function buildHomeMachineMarkdown(
     "",
     ...posts.map(
       (post) =>
-        `- [${post.title}](${site.siteUrl}/blog/${post.slug}) — ${post.description} (${formatMachineDate(post.publishedAt)})`,
+        `- [${post.title}](${site.siteUrl}/blog/${post.slug}) — ${post.description} (${formatPostDate(post.publishedAt)})`,
     ),
     "",
     "## Links",
@@ -72,8 +65,8 @@ export function buildPostMachineMarkdown(
     `# ${post.title}`,
     "",
     `> ${post.description}`,
-    `> Published: ${formatMachineDate(post.publishedAt)}`,
-    post.updatedAt ? `> Updated: ${formatMachineDate(post.updatedAt)}` : null,
+    `> Published: ${formatPostDate(post.publishedAt)}`,
+    post.updatedAt ? `> Updated: ${formatPostDate(post.updatedAt)}` : null,
     post.tags?.length ? `> Tags: ${post.tags.join(", ")}` : null,
     "",
     "---",
