@@ -3,9 +3,9 @@
 import { Pre, type HighlightedCode } from "codehike/code";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentPropsWithoutRef } from "react";
+import { Link } from "react-router";
 
 import Sidenote from "@/components/sidenote";
-import ViewTransitionLink from "@/components/view-transition-link";
 
 export const linkClass =
   "underline decoration-link-line underline-offset-2 transition-colors hover:decoration-link-line-hover";
@@ -42,9 +42,9 @@ export const mdxComponents: MDXComponents = {
   a: ({ href, children, ...props }: ComponentPropsWithoutRef<"a">) => {
     if (href?.startsWith("/")) {
       return (
-        <ViewTransitionLink to={href} className={linkClass} {...props}>
+        <Link to={href} prefetch="intent" viewTransition className={linkClass} {...props}>
           {children}
-        </ViewTransitionLink>
+        </Link>
       );
     }
     if (href?.startsWith("#")) {
