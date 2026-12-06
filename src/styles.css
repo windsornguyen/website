@@ -1,5 +1,6 @@
 /* Copyright (c) 2026 Windsor Nguyen. MIT License. */
 
+@import "@fontsource/source-serif-4/400.css";
 @import "tailwindcss";
 @import "./cmdk.css";
 @import "./machine.css";
@@ -93,6 +94,53 @@
       format("woff2");
 }
 
+/* Documents align their text to the tab labels above them (tabs use px-3). The side
+ * gutters are reserved for annotations.
+ *
+ * Vertical rhythm is built on one body line. Gaps grow with structure so blocks read as
+ * units: lines inside a caption < paragraphs < sections. A heading sits far from what
+ * precedes it and directly on what it introduces, so it binds forward. Rules use
+ * direct-child selectors and replace per-element margins on MDX components. */
+@utility doc-page {
+  --line: calc(var(--text-body) * var(--leading-body));
+  padding: --spacing(3) --spacing(3) 0;
+
+  & > * + * {
+    margin-top: var(--line);
+  }
+  & > h2 {
+    margin-top: calc(var(--line) * 2.5);
+  }
+  & > h3 {
+    margin-top: calc(var(--line) * 1.75);
+  }
+  & > :is(h1, h2, h3) {
+    line-height: 1.2;
+  }
+  & > :is(h1, h2, h3) + * {
+    margin-top: 0;
+  }
+  /* The title carries a caption, so it gets a hair of air the section headings do not. */
+  & > h1 + * {
+    margin-top: calc(var(--line) * 0.25);
+  }
+
+  /* Posts write their metadata caption as a literal <small>, which MDX never routes
+   * through components, so it is styled here. */
+  & small {
+    display: block;
+    color: var(--fg-muted);
+    font-style: italic;
+  }
+  & small p {
+    font-size: var(--text-caption);
+    color: inherit;
+  }
+  & small p + p {
+    margin-top: calc(var(--line) * 0.25);
+  }
+}
+
 /* Class-based dark mode: .dark on <html> toggles dark variant. */
 @variant dark (&:is(.dark *));
 
@@ -101,7 +149,7 @@
 /* need dark: prefixes. The CSS vars flip under .dark automatically.  */
 @theme {
   --font-sans: Verdana, "DejaVu Sans", sans-serif;
-  --font-serif: Georgia, "DejaVu Serif", "Times New Roman", serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
   --font-mono: "Berkeley Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-math: "Latin Modern Math", "STIX Two Math", "Cambria Math", math, serif;
   --font-weight-normal: 400;
@@ -123,6 +171,14 @@
   --text-caption: 11px;
   --text-label: 12px;
   --text-body: 13px;
+  /* Matched to Questrial's measured rhythm at equal x-height: a 15px line pitch and
+   * the same horizontal density, about 1.7% tighter than Verdana's default fit. */
+  --leading-body: 1.15;
+  --tracking-body: -0.01em;
+  /* Heading scale: roughly 1.25x per step from the 13px body. */
+  --text-h3: 16px;
+  --text-h2: 20px;
+  --text-h1: 26px;
   --animate-tab-in: tab-in 0.15s ease-out;
   --animate-tab-in-from-left: tab-in-from-left 0.15s ease-out;
   --animate-tab-in-from-right: tab-in-from-right 0.15s ease-out;
@@ -213,6 +269,7 @@
   body {
     font-size: var(--text-body);
     font-weight: var(--font-weight-normal);
+    letter-spacing: var(--tracking-body);
   }
 
   /* --- Pointer on all interactive elements --- */

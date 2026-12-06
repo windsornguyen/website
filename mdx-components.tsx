@@ -20,35 +20,21 @@ const linkClass =
 export const mdxComponents: MDXComponents = {
   Code,
   h1: (props: HeadingProps) => (
-    <h1
-      className="transition-element mb-0 text-2xl font-medium tracking-tight"
-      style={{ letterSpacing: "-0.04em" }}
-      {...props}
-    />
+    <h1 className="transition-element text-h1 font-serif font-normal tracking-tight" {...props} />
   ),
   h2: (props: HeadingProps) => (
-    <h2
-      className="text-fg-emphasis mt-5 mb-1 text-base font-medium"
-      style={{ letterSpacing: "-0.02em" }}
-      {...props}
-    />
+    <h2 className="text-fg-emphasis text-h2 font-serif font-normal" {...props} />
   ),
   h3: (props: HeadingProps) => (
-    <h3
-      className="text-fg-emphasis mt-4 mb-1 text-sm font-medium"
-      style={{ letterSpacing: "-0.01em" }}
-      {...props}
-    />
+    <h3 className="text-fg-emphasis text-h3 font-serif font-normal" {...props} />
   ),
   h4: (props: HeadingProps) => <h4 className="text-sm font-medium" {...props} />,
-  p: (props: ParagraphProps) => (
-    <p className="text-body text-fg mt-4 leading-[normal]" {...props} />
-  ),
+  p: (props: ParagraphProps) => <p className="text-body text-fg leading-body" {...props} />,
   ol: (props: ListProps) => (
-    <ol className="text-body text-fg list-decimal space-y-0.5 pl-5 leading-[normal]" {...props} />
+    <ol className="text-body text-fg leading-body list-decimal space-y-0.5 pl-5" {...props} />
   ),
   ul: (props: ListProps) => (
-    <ul className="text-body text-fg list-disc space-y-0.5 pl-5 leading-[normal]" {...props} />
+    <ul className="text-body text-fg leading-body list-disc space-y-0.5 pl-5" {...props} />
   ),
   li: (props: ListItemProps) => <li className="pl-0.5" {...props} />,
   em: (props: ComponentPropsWithoutRef<"em">) => <em className="font-medium" {...props} />,
@@ -102,11 +88,5 @@ export const mdxComponents: MDXComponents = {
   ),
   blockquote: (props: BlockquoteProps) => (
     <blockquote className="border-edge text-fg-muted ml-[0.075em] border-l-2 pl-4" {...props} />
-  ),
-  small: (props: ComponentPropsWithoutRef<"small">) => (
-    <small
-      className="text-caption text-fg-muted [&>p]:text-caption [&>p]:text-fg-muted my-3 block italic [&>p]:italic"
-      {...props}
-    />
   ),
 };

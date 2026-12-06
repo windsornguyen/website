@@ -78,7 +78,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <p className="text-body text-fg mt-0.5 leading-[normal]">
+      <p className="text-body text-fg leading-body mt-0.5">
         Co-Founder and CTO of{" "}
         <a
           href="https://dedaluslabs.ai"
@@ -121,7 +121,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
               : "animate-tab-in"
         }`}
       >
-        {showRoute && children}
+        {showRoute && <article className="doc-page">{children}</article>}
 
         {activeTab === "Writing" && !onBlogPost && (
           <ul className="space-y-0">
@@ -147,13 +147,21 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
           </ul>
         )}
 
-        {activeTab === "Research" && <Research components={mdxComponents} />}
+        {activeTab === "Research" && (
+          <article className="doc-page">
+            <Research components={mdxComponents} />
+          </article>
+        )}
 
         {activeTab === "Projects" && (
           <p className="text-label text-fg-muted py-12 text-center">Coming soon.</p>
         )}
 
-        {activeTab === "Bio" && <Bio components={mdxComponents} />}
+        {activeTab === "Bio" && (
+          <article className="doc-page">
+            <Bio components={mdxComponents} />
+          </article>
+        )}
       </div>
     </>
   );

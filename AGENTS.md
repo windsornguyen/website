@@ -29,8 +29,8 @@ Rules for the prose body:
   `` `code` ``, lists, headings, links. Never reach for the raw HTML/JSX equivalents
   (`<em>`, `<strong>`, `<blockquote>`, `<code>`, `<br />`).
 - The only HTML primitive allowed in prose is `<small>`, reserved for the metadata
-  caption block at the top (and optionally the bottom). It is styled centrally in
-  `mdx-components.tsx` — do not hand-wrap its contents in `<em>` for italics.
+  caption block at the top (and optionally the bottom). It is styled centrally by the
+  `doc-page` utility in `src/styles.css` — do not hand-wrap its contents in `<em>` for italics.
 - The `import` + `definePost(...)` block at the top is the only TypeScript that
   belongs in MDX. Treat it as typed frontmatter, not as prose.
 
