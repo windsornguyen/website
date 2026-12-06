@@ -25,8 +25,6 @@ import appCss from "@/src/styles.css?inline";
 
 import { buildPageMeta } from "./meta";
 
-const gaId = import.meta.env.VITE_GA_ID;
-
 export function links() {
   return [
     { rel: "icon", href: "/favicon.ico" },
@@ -49,10 +47,13 @@ export function Layout({ children }: Readonly<{ children: ReactNode }>) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {gaId ? <GoogleAnalyticsScripts gaId={gaId} /> : null}
         <Meta />
         <Links />
         <style dangerouslySetInnerHTML={{ __html: appCss }} />
+        {/* Cloudflare Zaraz runs analytics at the edge. Its loader is served from the zone's
+            /cdn-cgi/ path, which exists only behind Cloudflare, and auto-injection does not
+            reach Worker-served HTML, so it is loaded here, async and off the render path. */}
+        {import.meta.env.PROD && <script async src="/cdn-cgi/zaraz/i.js" referrerPolicy="origin" />}
       </head>
       <body>
         {children}
@@ -257,21 +258,5 @@ function RootLayout({ children = <Outlet /> }: Readonly<{ children?: ReactNode }
         </div>
       </CommandMenuProvider>
     </ThemeProvider>
-  );
-}
-
-function GoogleAnalyticsScripts({ gaId }: { gaId: string }) {
-  return (
-    <>
-      <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${gaId}');`,
-        }}
-      />
-    </>
   );
 }
