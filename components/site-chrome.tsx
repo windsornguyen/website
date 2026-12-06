@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { href, useLocation } from "react-router";
+import { href, Link, useLocation } from "react-router";
 
 import { useCommandMenu } from "@/components/command-menu";
 import DocPage from "@/components/doc-page";
-import ViewTransitionLink from "@/components/view-transition-link";
 import { linkClass, mdxComponents } from "@/mdx-components";
 import { getAllPosts } from "@/src/lib/content";
 import { formatPostDate } from "@/src/lib/site";
@@ -118,8 +117,10 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
           <ul className="space-y-0">
             {posts.map((post) => (
               <li key={post.slug}>
-                <ViewTransitionLink
+                <Link
                   to={href("/blog/:slug", { slug: post.slug })}
+                  prefetch="intent"
+                  viewTransition
                   className="hover:bg-surface-active flex items-start justify-between gap-4 rounded-sm px-2 py-2 transition-colors"
                 >
                   <div className="min-w-0">
@@ -132,7 +133,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
                       {formatViewCount(getViewCountSync(post.slug))}
                     </span>
                   </div>
-                </ViewTransitionLink>
+                </Link>
               </li>
             ))}
           </ul>
