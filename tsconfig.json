@@ -1,5 +1,6 @@
 {
   "include": ["**/*.ts", "**/*.tsx", "**/*.mdx", ".react-router/types/**/*", "vite.config.ts"],
+  "exclude": ["node_modules", "build", "packages"],
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],

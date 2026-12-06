@@ -8,6 +8,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
+import { draft, remarkDraftWhileServing } from "draft/vite";
+
 const codeHikeConfig = {
   components: { code: "Code" },
   syntaxHighlighting: {
@@ -35,7 +37,7 @@ export default defineConfig({
   plugins: [
     (() => {
       const mdxPlugin = mdx({
-        remarkPlugins: [[remarkCodeHike, codeHikeConfig]],
+        remarkPlugins: [[remarkCodeHike, codeHikeConfig], remarkDraftWhileServing],
         recmaPlugins: [[recmaCodeHike, codeHikeConfig]],
       });
       const transform = mdxPlugin.transform;
@@ -56,6 +58,7 @@ export default defineConfig({
         },
       };
     })(),
+    draft(),
     tailwindcss(),
     reactRouter(),
     babel({

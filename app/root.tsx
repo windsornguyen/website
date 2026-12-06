@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Windsor Nguyen. MIT License.
 
+import { Draft } from "draft";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   isRouteErrorResponse,
@@ -55,6 +56,7 @@ export function Layout({ children }: Readonly<{ children: ReactNode }>) {
       </head>
       <body>
         {children}
+        {import.meta.env.DEV && <Draft />}
         <ScrollRestoration />
         <Scripts />
       </body>
