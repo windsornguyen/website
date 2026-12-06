@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Windsor Nguyen. MIT License. */
 
 @import "@fontsource/source-serif-4/400.css";
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "./cmdk.css";
 @import "./machine.css";
 
@@ -9,10 +9,10 @@
  * Tailwind content sources — tells the compiler where to scan for
  * utility class usage so it can tree-shake unused CSS.
  */
-@source "../components/**/*.{js,ts,jsx,tsx,mdx}";
-@source "../content/**/*.{md,mdx}";
-@source "../lib/**/*.{js,ts,jsx,tsx}";
-@source "./**/*.{js,ts,jsx,tsx,mdx}";
+@source "../app";
+@source "../components";
+@source "../content";
+@source "../mdx-components.tsx";
 
 /* DejaVu Sans: Verdana's fallback for machines without it (Linux, Android).
  * Browsers fetch a face only when it is actually used, so Verdana hosts pay nothing. */
@@ -151,7 +151,6 @@
   --font-sans: Verdana, "DejaVu Sans", sans-serif;
   --font-serif: "Source Serif 4", Georgia, serif;
   --font-mono: "Berkeley Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-math: "Latin Modern Math", "STIX Two Math", "Cambria Math", math, serif;
   --font-weight-normal: 400;
   --font-weight-medium: 400;
   --font-weight-semibold: 700;
@@ -179,20 +178,8 @@
   --text-h3: 16px;
   --text-h2: 20px;
   --text-h1: 26px;
-  --animate-tab-in: tab-in 0.15s ease-out;
   --animate-tab-in-from-left: tab-in-from-left 0.15s ease-out;
   --animate-tab-in-from-right: tab-in-from-right 0.15s ease-out;
-}
-
-@keyframes tab-in {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @keyframes tab-in-from-left {
@@ -332,20 +319,6 @@
     line-height: 1.5;
   }
 
-  /* --- sugar-high syntax token colors --- */
-  pre code > span .sh__token--identifier {
-    color: white !important;
-  }
-
-  code:not(pre code) span {
-    font-weight: 500;
-    color: var(--fg) !important;
-  }
-
-  pre code span {
-    font-weight: 500;
-  }
-
   /* --- Horizontal rules --- */
   hr {
     color: var(--edge);
@@ -370,12 +343,6 @@
   /* --- View transitions (route navigation animation) --- */
   .transition-element {
     view-transition-name: windsor;
-    will-change: transform, opacity;
-    transform: translateZ(0);
-    transform-origin: 0 0;
-    backface-visibility: hidden;
-    perspective: 1000px;
-    contain: layout style paint;
   }
 
   ::view-transition-old(windsor) {
@@ -390,20 +357,10 @@
     from {
       transform: translate3d(0, 0, 0);
       opacity: 1;
-      font-weight: 500;
     }
     to {
       transform: translate3d(0, 24px, 0);
       opacity: 0;
-    }
-  }
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
     }
   }
 
@@ -416,34 +373,5 @@
       transform: translate3d(0, 0, 0);
       opacity: 1;
     }
-  }
-
-  /* --- Fallback for browsers without View Transitions API --- */
-  @supports (view-transition-name: none) {
-    .fade-in {
-      animation: fade-in 0.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
-      opacity: 0;
-    }
-  }
-
-  @supports not (view-transition-name: none) {
-    .transition-element {
-      animation: fade-in-up 0.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
-    }
-  }
-}
-
-/* --- Custom properties --- */
-@layer utilities {
-  :root {
-    /* sugar-high syntax theme (Tokyo Night palette) */
-    --sh-class: #7aa2f7;
-    --sh-sign: #89ddff;
-    --sh-string: #9ece6a;
-    --sh-keyword: #bb9af7;
-    --sh-comment: #565f89;
-    --sh-jsxliterals: #7aa2f7;
-    --sh-property: #73daca;
-    --sh-entity: #e0af68;
   }
 }

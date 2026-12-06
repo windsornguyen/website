@@ -4,25 +4,24 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { assertBlogSlug } from "../content/schema";
 
-const { createSupabaseAdmin, getViewCountWithClient, incrementViewCountWithClient, supabase } =
-  vi.hoisted(() => {
-    const supabase = { client: "supabase-admin" };
+const { createSupabaseAdmin, getViewCount, incrementViewCount, supabase } = vi.hoisted(() => {
+  const supabase = { client: "supabase-admin" };
 
-    return {
-      supabase,
-      createSupabaseAdmin: vi.fn(() => supabase),
-      getViewCountWithClient: vi.fn(),
-      incrementViewCountWithClient: vi.fn(),
-    };
-  });
+  return {
+    supabase,
+    createSupabaseAdmin: vi.fn(() => supabase),
+    getViewCount: vi.fn(),
+    incrementViewCount: vi.fn(),
+  };
+});
 
 vi.mock("../src/lib/supabase-admin", () => ({
   createSupabaseAdmin,
 }));
 
 vi.mock("../src/lib/views-server", () => ({
-  getViewCountWithClient,
-  incrementViewCountWithClient,
+  getViewCount,
+  incrementViewCount,
 }));
 
 import worker from "../worker/index";
@@ -38,13 +37,13 @@ function fetchWorker(pathname: string, init?: RequestInit) {
 
 beforeEach(() => {
   createSupabaseAdmin.mockClear();
-  getViewCountWithClient.mockReset();
-  incrementViewCountWithClient.mockReset();
+  getViewCount.mockReset();
+  incrementViewCount.mockReset();
 });
 
 describe("views worker", () => {
   it("reads a published post view count", async () => {
-    getViewCountWithClient.mockResolvedValueOnce(12);
+    getViewCount.mockResolvedValueOnce(12);
 
     const response = await fetchWorker("/api/views/first-post");
 
@@ -53,21 +52,18 @@ describe("views worker", () => {
       url: env.SUPABASE_URL,
       secretKey: env.SUPABASE_SECRET_KEY,
     });
-    expect(getViewCountWithClient).toHaveBeenCalledWith(supabase, assertBlogSlug("first-post"));
-    expect(incrementViewCountWithClient).not.toHaveBeenCalled();
+    expect(getViewCount).toHaveBeenCalledWith(supabase, assertBlogSlug("first-post"));
+    expect(incrementViewCount).not.toHaveBeenCalled();
   });
 
   it("increments a published post view count", async () => {
-    incrementViewCountWithClient.mockResolvedValueOnce(13);
+    incrementViewCount.mockResolvedValueOnce(13);
 
     const response = await fetchWorker("/api/views/first-post", { method: "POST" });
 
     await expect(response.json()).resolves.toEqual({ slug: "first-post", views: 13 });
-    expect(incrementViewCountWithClient).toHaveBeenCalledWith(
-      supabase,
-      assertBlogSlug("first-post"),
-    );
-    expect(getViewCountWithClient).not.toHaveBeenCalled();
+    expect(incrementViewCount).toHaveBeenCalledWith(supabase, assertBlogSlug("first-post"));
+    expect(getViewCount).not.toHaveBeenCalled();
   });
 
   it("rejects unknown slugs before opening Supabase", async () => {
@@ -88,7 +84,7 @@ describe("views worker", () => {
   });
 
   it("returns a JSON 500 when the view store fails", async () => {
-    getViewCountWithClient.mockRejectedValueOnce(new Error("storage down"));
+    getViewCount.mockRejectedValueOnce(new Error("storage down"));
 
     const response = await fetchWorker("/api/views/first-post");
 

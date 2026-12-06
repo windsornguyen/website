@@ -4,7 +4,7 @@ import { parseBlogSlug } from "../content/schema";
 import type { BlogSlug } from "../content/schema";
 import { isPublishedPostSlug } from "../src/generated/posts";
 import { createSupabaseAdmin } from "../src/lib/supabase-admin";
-import { getViewCountWithClient, incrementViewCountWithClient } from "../src/lib/views-server";
+import { getViewCount, incrementViewCount } from "../src/lib/views-server";
 
 type Env = {
   SUPABASE_URL: string;
@@ -36,8 +36,8 @@ export default {
     try {
       views =
         request.method === "GET"
-          ? await getViewCountWithClient(supabase, slug)
-          : await incrementViewCountWithClient(supabase, slug);
+          ? await getViewCount(supabase, slug)
+          : await incrementViewCount(supabase, slug);
     } catch (cause) {
       return json({ error: formatStorageError(cause) }, 500);
     }

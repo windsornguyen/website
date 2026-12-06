@@ -41,8 +41,7 @@ const TYPE_TO_SECTION = {
   style: "Chores",
 } as const satisfies Record<string, ChangelogSection>;
 
-const scopedCommitPattern = /^([a-z]+)\(([^)]+)\):\s+(.+)$/;
-const unscopedCommitPattern = /^([a-z]+):\s+(.+)$/;
+const commitPattern = /^([a-z]+)(?:\(([^)]+)\))?:\s+(.+)$/;
 
 function readFlag(name: string, fallback: string): string {
   const index = process.argv.indexOf(name);
@@ -131,31 +130,16 @@ function parseCommit(repo: string, line: string): ParsedCommit {
   const shortHash = hash.slice(0, 7);
   const commitUrl = `https://github.com/${repo}/commit/${hash}`;
 
-  const scopedMatch = subject.match(scopedCommitPattern);
-  if (scopedMatch) {
-    const rawType = scopedMatch[1];
-    const section = isKnownType(rawType) ? TYPE_TO_SECTION[rawType] : "Chores";
-    const scope = scopedMatch[2];
-    const description = scopedMatch[3];
-    const bullet = `- **${scope}:** ${description} ([${shortHash}](${commitUrl}))`;
-
-    return { section, bullet };
+  const match = subject.match(commitPattern);
+  if (!match) {
+    return { section: "Chores", bullet: `- ${subject} ([${shortHash}](${commitUrl}))` };
   }
 
-  const unscopedMatch = subject.match(unscopedCommitPattern);
-  if (unscopedMatch) {
-    const rawType = unscopedMatch[1];
-    const section = isKnownType(rawType) ? TYPE_TO_SECTION[rawType] : "Chores";
-    const description = unscopedMatch[2];
-    const bullet = `- ${description} ([${shortHash}](${commitUrl}))`;
+  const [, rawType, scope, description] = match;
+  const section = isKnownType(rawType) ? TYPE_TO_SECTION[rawType] : "Chores";
+  const prefix = scope ? `**${scope}:** ` : "";
 
-    return { section, bullet };
-  }
-
-  return {
-    section: "Chores",
-    bullet: `- ${subject} ([${shortHash}](${commitUrl}))`,
-  };
+  return { section, bullet: `- ${prefix}${description} ([${shortHash}](${commitUrl}))` };
 }
 
 function commitLines(base: string, head: string): string[] {
@@ -205,18 +189,11 @@ function buildPrBody(repo: string, base: string, head: string, commits: string[]
     "- [ ] Preview deployment smoke test",
   );
 
-  const body = lines.join("\n");
-
-  return body;
+  return lines.join("\n");
 }
 
 function prTitle(head: string): string {
-  const cleaned = head
-    .replace(/^feat\//, "")
-    .replace(/^fix\//, "")
-    .replace(/^chore\//, "")
-    .replace(/-/g, " ");
-
+  const cleaned = head.replace(/^(?:feat|fix|chore)\//, "").replace(/-/g, " ");
   return `chore: promote ${cleaned}`;
 }
 

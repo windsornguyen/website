@@ -27,7 +27,6 @@ export function loader({ params }: Route.LoaderArgs) {
   return {
     canonical: post.canonical,
     description: post.description,
-    publishedAt: post.publishedAt,
     slug: post.slug,
     title: post.title,
   };

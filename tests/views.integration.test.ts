@@ -11,7 +11,7 @@ import { describe, expect, inject, it } from "vitest";
 
 import { assertBlogSlug } from "../content/schema";
 import { createSupabaseAdmin } from "../src/lib/supabase-admin";
-import { getViewCountWithClient, incrementViewCountWithClient } from "../src/lib/views-server";
+import { getViewCount, incrementViewCount } from "../src/lib/views-server";
 
 const fixture = inject("supabase");
 const admin = createSupabaseAdmin({ url: fixture.url, secretKey: fixture.secretKey });
@@ -21,20 +21,20 @@ const anon = createClient(fixture.url, fixture.anonKey, {
 
 describe("page_views", () => {
   it("reads the seeded count", async () => {
-    expect(await getViewCountWithClient(admin, assertBlogSlug("first-post"))).toBe(438);
+    expect(await getViewCount(admin, assertBlogSlug("first-post"))).toBe(438);
   });
 
   it("increments atomically via the RPC", async () => {
     const slug = assertBlogSlug("first-post");
-    expect(await incrementViewCountWithClient(admin, slug)).toBe(439);
-    expect(await getViewCountWithClient(admin, slug)).toBe(439);
+    expect(await incrementViewCount(admin, slug)).toBe(439);
+    expect(await getViewCount(admin, slug)).toBe(439);
   });
 
   it("upserts a first row for an unseen slug", async () => {
     const slug = assertBlogSlug("reflecting-on-2024");
-    expect(await getViewCountWithClient(admin, assertBlogSlug("unseen-post"))).toBe(0);
-    expect(await incrementViewCountWithClient(admin, assertBlogSlug("unseen-post"))).toBe(1);
-    expect(await getViewCountWithClient(admin, slug)).toBe(1_247);
+    expect(await getViewCount(admin, assertBlogSlug("unseen-post"))).toBe(0);
+    expect(await incrementViewCount(admin, assertBlogSlug("unseen-post"))).toBe(1);
+    expect(await getViewCount(admin, slug)).toBe(1_247);
   });
 
   it("lets anon read but not write", async () => {
@@ -50,6 +50,6 @@ describe("page_views", () => {
       .select();
     expect(write.error).toBeNull();
     expect(write.data).toEqual([]);
-    expect(await getViewCountWithClient(admin, assertBlogSlug("first-post"))).toBe(439);
+    expect(await getViewCount(admin, assertBlogSlug("first-post"))).toBe(439);
   });
 });

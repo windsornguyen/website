@@ -53,7 +53,6 @@ export type Tag =
 export type BlogPostMetadata = {
   slug: BlogSlug;
   title: string;
-  subtitle?: string;
   description: string;
   publishedAt: string;
   updatedAt?: string;
@@ -90,22 +89,4 @@ export function definePost(metadata: BlogPostMetadataInput): ResolvedPostMetadat
     slug,
     canonical: `/blog/${slug}`,
   };
-}
-
-/**
- * BibTeX citation for a blog post.
- * Researchers can copy this to cite the post in papers.
- */
-export function toBibtex(post: ResolvedPostMetadata, author = "Windsor Nguyễn"): string {
-  const year = new Date(post.publishedAt).getFullYear();
-  const key = `nguyen${year}${post.slug.replace(/-/g, "")}`;
-
-  return [
-    `@article{${key},`,
-    `  author = {${author}},`,
-    `  title = {${post.title}},`,
-    `  year = {${year}},`,
-    `  url = {https://windsornguyen.com${post.canonical}},`,
-    `}`,
-  ].join("\n");
 }

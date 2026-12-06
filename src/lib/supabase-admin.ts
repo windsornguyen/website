@@ -2,7 +2,7 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-export type SupabaseAdminConfig = {
+type SupabaseAdminConfig = {
   url: string;
   secretKey: string;
 };

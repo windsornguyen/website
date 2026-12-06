@@ -6,7 +6,7 @@ import { href, useLocation } from "react-router";
 
 import { useCommandMenu } from "@/components/command-menu";
 import ViewTransitionLink from "@/components/view-transition-link";
-import { mdxComponents } from "@/mdx-components";
+import { linkClass, mdxComponents } from "@/mdx-components";
 import { getAllPosts } from "@/src/lib/content";
 import { formatPostDate } from "@/src/lib/site";
 import { formatViewCount, getViewCountSync } from "@/src/lib/views";
@@ -15,9 +15,6 @@ import Research from "@/content/research.mdx";
 
 const tabs = ["Writing", "Research", "Projects", "Bio"] as const;
 type Tab = (typeof tabs)[number];
-
-const linkClass =
-  "underline decoration-link-line underline-offset-2 transition-colors hover:decoration-link-line-hover";
 
 function SearchButton() {
   const { setOpen } = useCommandMenu();
@@ -52,7 +49,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
   const location = useLocation();
   const onBlogPost = location.pathname.startsWith("/blog/");
   const [activeTab, setActiveTab] = useState<Tab>("Writing");
-  const [enterDirection, setEnterDirection] = useState<"from-left" | "from-right" | "fade">("fade");
+  const [enterDirection, setEnterDirection] = useState<"from-left" | "from-right" | null>(null);
   const posts = getAllPosts();
 
   const showRoute = activeTab === "Writing" && onBlogPost;
@@ -106,13 +103,13 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
 
       <div
         key={activeTab}
-        className={`pt-2.5 ${
+        className={
           enterDirection === "from-left"
-            ? "animate-tab-in-from-left"
+            ? "animate-tab-in-from-left pt-2.5"
             : enterDirection === "from-right"
-              ? "animate-tab-in-from-right"
-              : "animate-tab-in"
-        }`}
+              ? "animate-tab-in-from-right pt-2.5"
+              : "pt-2.5"
+        }
       >
         {showRoute && <article className="doc-page">{children}</article>}
 
