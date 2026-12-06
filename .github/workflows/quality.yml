@@ -36,7 +36,7 @@ jobs:
         run: pnpm exec oxlint --deny-warnings
         shell: bash
       - name: markdownlint
-        run: pnpm exec markdownlint-cli2 '**/*.{md,mdx}' '#node_modules' '#build' '#dist' '#CHANGELOG.md'
+        run: pnpm exec markdownlint-cli2 '**/*.{md,mdx}' '#**/node_modules' '#build' '#dist' '#CHANGELOG.md'
         shell: bash
       - name: Format check (oxfmt)
         run: pnpm check-format
