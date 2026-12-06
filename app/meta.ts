@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Windsor Nguyen. MIT License.
 
+import { OG_HEIGHT, OG_SCALE, OG_WIDTH, ogImagePath } from "@/src/lib/og";
 import { siteMetadata } from "@/src/lib/site";
 
 type PageMeta = {
@@ -10,8 +11,8 @@ type PageMeta = {
 
 export function buildPageMeta({ canonicalPath, description, title }: PageMeta) {
   const url = `${siteMetadata.siteUrl}${canonicalPath}`;
-  const image = `${siteMetadata.siteUrl}/opengraph-image.png`;
-  const imageAlt = "Pixelated Windsor Nguyen with a blue background";
+  const image = `${siteMetadata.siteUrl}${ogImagePath(canonicalPath)}`;
+  const imageAlt = title;
 
   return [
     { title },
@@ -22,6 +23,9 @@ export function buildPageMeta({ canonicalPath, description, title }: PageMeta) {
     { property: "og:url", content: url },
     { property: "og:site_name", content: siteMetadata.title },
     { property: "og:image", content: image },
+    { property: "og:image:type", content: "image/png" },
+    { property: "og:image:width", content: String(OG_WIDTH * OG_SCALE) },
+    { property: "og:image:height", content: String(OG_HEIGHT * OG_SCALE) },
     { property: "og:image:alt", content: imageAlt },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:site", content: siteMetadata.twitterHandle },

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import { assertBlogSlug } from "../content/schema";
-import { slugifyTitle, validatePostEntries } from "../scripts/lib/posts";
+import { parsePostMetadata, slugifyTitle, validatePostEntries } from "../scripts/lib/posts";
 
 describe("slugifyTitle", () => {
   it("lowercases and replaces non-alphanumeric runs with hyphens", () => {
@@ -71,5 +71,21 @@ describe("validatePostEntries", () => {
     ]);
 
     expect(errors).toEqual([]);
+  });
+});
+
+describe("parsePostMetadata", () => {
+  // Apostrophes are common in prose fields; an earlier parser stopped at the first one.
+  it("keeps apostrophes inside double-quoted fields", () => {
+    const metadata = parsePostMetadata(`definePost({
+  slug: "new-year",
+  title: "What's next",
+  description: "Some new year's resolutions.",
+  publishedAt: "2024-12-31T00:00:00Z",
+  status: "published",
+});`);
+
+    expect(metadata.title).toBe("What's next");
+    expect(metadata.description).toBe("Some new year's resolutions.");
   });
 });
