@@ -194,7 +194,7 @@ function MachineToggle() {
 
 function Nav() {
   return (
-    <nav className="mx-auto flex w-full max-w-[60ch] items-center justify-between py-3">
+    <nav className="mx-auto flex w-full max-w-[60ch] items-center justify-between pt-4 pb-3">
       <Link to="/" className="text-fg hover:text-fg-secondary text-sm font-medium tracking-tight">
         Windsor Nguyen
       </Link>

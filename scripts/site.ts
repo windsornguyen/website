@@ -4,14 +4,9 @@
 import { cac } from "cac";
 
 import { parseBlogSlug } from "../content/schema";
+import { formatPostDate } from "../src/lib/site";
 import { error, heading, pc, success, table } from "./lib/fmt";
-import {
-  readPostEntries,
-  renderTimestampLabel,
-  slugifyTitle,
-  validatePostEntries,
-  writePostFile,
-} from "./lib/posts";
+import { readPostEntries, slugifyTitle, validatePostEntries, writePostFile } from "./lib/posts";
 
 type PostOptions = {
   description: string;
@@ -35,7 +30,7 @@ async function listPosts(options: PostOptions) {
     posts.map((post) => [
       pc.bold(post.title),
       pc.dim(post.slug),
-      pc.yellow(renderTimestampLabel(post.publishedAt)),
+      pc.yellow(formatPostDate(post.publishedAt, "long")),
       pc.dim(post.status),
     ]),
     ["Title", "Slug", "Published", "Status"],

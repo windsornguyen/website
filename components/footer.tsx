@@ -12,7 +12,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="mt-12 text-center">
+    <footer className="mt-12 pb-4 text-center">
       <div className="flex justify-center space-x-4 tracking-tight">
         {links.map((link) => (
           <a

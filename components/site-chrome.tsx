@@ -8,20 +8,13 @@ import { useCommandMenu } from "@/components/command-menu";
 import ViewTransitionLink from "@/components/view-transition-link";
 import { mdxComponents } from "@/mdx-components";
 import { getAllPosts } from "@/src/lib/content";
+import { formatPostDate } from "@/src/lib/site";
 import { formatViewCount, getViewCountSync } from "@/src/lib/views";
 import Bio from "@/content/bio.mdx";
 import Research from "@/content/research.mdx";
 
 const tabs = ["Writing", "Research", "Projects", "Bio"] as const;
 type Tab = (typeof tabs)[number];
-
-function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(new Date(iso));
-}
 
 const linkClass =
   "underline decoration-link-line underline-offset-2 transition-colors hover:decoration-link-line-hover";
@@ -78,7 +71,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <p className="text-body text-fg mt-0.5 leading-[normal]">
+      <p className="text-body text-fg leading-body mt-0.5">
         Co-Founder and CTO of{" "}
         <a
           href="https://dedaluslabs.ai"
@@ -121,7 +114,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
               : "animate-tab-in"
         }`}
       >
-        {showRoute && children}
+        {showRoute && <article className="doc-page">{children}</article>}
 
         {activeTab === "Writing" && !onBlogPost && (
           <ul className="space-y-0">
@@ -136,7 +129,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
                     <div className="text-label text-fg-muted leading-snug">{post.description}</div>
                   </div>
                   <div className="text-label text-fg-muted flex shrink-0 flex-col items-end gap-0.5 pt-0.5 tabular-nums">
-                    <time>{formatDate(post.publishedAt)}</time>
+                    <time>{formatPostDate(post.publishedAt)}</time>
                     <span className="text-caption">
                       {formatViewCount(getViewCountSync(post.slug))}
                     </span>
@@ -147,13 +140,21 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
           </ul>
         )}
 
-        {activeTab === "Research" && <Research components={mdxComponents} />}
+        {activeTab === "Research" && (
+          <article className="doc-page">
+            <Research components={mdxComponents} />
+          </article>
+        )}
 
         {activeTab === "Projects" && (
           <p className="text-label text-fg-muted py-12 text-center">Coming soon.</p>
         )}
 
-        {activeTab === "Bio" && <Bio components={mdxComponents} />}
+        {activeTab === "Bio" && (
+          <article className="doc-page">
+            <Bio components={mdxComponents} />
+          </article>
+        )}
       </div>
     </>
   );
