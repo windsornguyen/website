@@ -57,3 +57,6 @@ certificates/
 public/llms.txt
 public/llms-full.txt
 public/blog/*.md
+
+# generated Open Graph cards (build artifact)
+public/og/

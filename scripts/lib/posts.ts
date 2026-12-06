@@ -24,7 +24,7 @@ function parsePostStatus(source: string): PostStatus {
   throw new Error(`Invalid post status "${status}". Expected "draft" or "published".`);
 }
 
-function parsePostMetadata(source: string): BlogPostMetadata {
+export function parsePostMetadata(source: string): BlogPostMetadata {
   return {
     slug: assertBlogSlug(parseField("slug", source)),
     title: parseField("title", source),
