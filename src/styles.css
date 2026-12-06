@@ -99,30 +99,32 @@
  *
  * Vertical rhythm is built on one body line. Gaps grow with structure so blocks read as
  * units: lines inside a caption < paragraphs < sections. A heading sits far from what
- * precedes it and directly on what it introduces, so it binds forward. Rules use
- * direct-child selectors and replace per-element margins on MDX components. */
+ * precedes it and directly on what it introduces, so it binds forward.
+ *
+ * Spacing is a flex gap plus heading margins, not sibling selectors: the dev-only Draft
+ * editor wraps each block in a display:contents element, which flex layout sees through. */
 @utility doc-page {
   --line: calc(var(--text-body) * var(--leading-body));
   padding: --spacing(3) --spacing(3) 0;
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--line);
 
-  & > * + * {
-    margin-top: var(--line);
-  }
-  & > h2 {
-    margin-top: calc(var(--line) * 2.5);
-  }
-  & > h3 {
-    margin-top: calc(var(--line) * 1.75);
-  }
-  & > :is(h1, h2, h3) {
+  & :is(h1, h2, h3) {
     line-height: 1.2;
   }
-  & > :is(h1, h2, h3) + * {
-    margin-top: 0;
+  /* Each heading adds to the one-line gap above it and cancels the gap below it. The
+   * title keeps a hair of air for its caption. */
+  & h1 {
+    margin-bottom: calc(var(--line) * -0.75);
   }
-  /* The title carries a caption, so it gets a hair of air the section headings do not. */
-  & > h1 + * {
-    margin-top: calc(var(--line) * 0.25);
+  & h2 {
+    margin-top: calc(var(--line) * 1.5);
+    margin-bottom: calc(var(--line) * -1);
+  }
+  & h3 {
+    margin-top: calc(var(--line) * 0.75);
+    margin-bottom: calc(var(--line) * -1);
   }
 
   /* Posts write their metadata caption as a literal <small>, which MDX never routes
@@ -206,7 +208,9 @@
 
 /* --- Light palette --- */
 @layer base {
+  /* Declared so native controls and the dev editor's chrome follow the site theme. */
   :root {
+    color-scheme: light;
     --fg: #1b1b1d;
     --fg-emphasis: #28282b;
     --fg-secondary: #68686d;
@@ -222,6 +226,7 @@
 
   /* --- Dark palette --- */
   .dark {
+    color-scheme: dark;
     --fg: #f4f4f5;
     --fg-emphasis: #e4e4e7;
     --fg-secondary: #a1a1aa;

@@ -93,7 +93,7 @@ export const quality = workflow({
             "exec",
             "markdownlint-cli2",
             "**/*.{md,mdx}",
-            "#node_modules",
+            "#**/node_modules",
             "#build",
             "#dist",
             "#CHANGELOG.md",
